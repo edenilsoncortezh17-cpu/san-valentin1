@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>💘 San Valentín</title>
+
+  <style>
+    :root{
+      --bg1:#ffb6d5;
+      --bg2:#b7a0ff;
+      --card:#ffffffd9;
+      --shadow: 0 18px 60px rgba(0,0,0,.18);
+      --yes:#b10a4f;
+      --yes2:#ff3b86;
+      --no:#6b7280;
+      --text:#2b1c2a;
+      --title:#8b0f4d;
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      min-height:100vh;
+      display:grid;
+      place-items:center;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 700px at 20% 20%, #fff5, transparent 60%),
+        radial-gradient(900px 700px at 90% 30%, #fff4, transparent 55%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+      overflow:hidden;
+    }
+
+    .hearts{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      opacity:.45;
+      background-image:
+        radial-gradient(circle at 10% 20%, #fff6 0 2px, transparent 3px),
+        radial-gradient(circle at 80% 30%, #fff6 0 2px, transparent 3px),
+        radial-gradient(circle at 30% 70%, #fff6 0 2px, transparent 3px),
+        radial-gradient(circle at 70% 80%, #fff6 0 2px, transparent 3px);
+      animation: floaty 7s ease-in-out infinite;
+    }
+    @keyframes floaty{ 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+
+    .wrap{
+      width:min(520px, 92vw);
+      padding:18px;
+    }
+
+    /* --------- Pantallas --------- */
+    .screen{ display:none; }
+    .screen.active{ display:block; }
+
+    .card{
+      background:var(--card);
+      border: 1px solid #ffffff90;
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      padding: 18px 18px 22px;
+      backdrop-filter: blur(10px);
+      position:relative;
+    }
+
+    .img{
+      width:100%;
+      aspect-ratio: 16/10;
+      border-radius: 16px;
+      overflow:hidden;
+      background:#fff;
+      box-shadow: 0 10px 35px rgba(0,0,0,.12);
+    }
+    .img img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+    }
+
+    h1{
+      margin: 16px 0 12px;
+      text-align:center;
+      font-size: clamp(22px, 4.3vw, 30px);
+      line-height:1.15;
+      color:var(--title);
+      text-shadow: 0 1px 0 #fff;
+    }
+
+    .sub{
+      margin: 0 0 14px;
+      text-align:center;
+      font-size: 15px;
+      opacity:.9;
+    }
+
+    .row{
+      display:flex;
+      gap:12px;
+      justify-content:center;
+      align-items:center;
+      flex-wrap:wrap;
+      margin-top: 12px;
+    }
+
+    button{
+      border:0;
+      cursor:pointer;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-weight: 800;
+      letter-spacing:.2px;
+      transition: transform .12s ease, filter .12s ease, box-shadow .12s ease;
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button:active{ transform: scale(.98); }
+
+    #btnYes{
+      background: linear-gradient(135deg, var(--yes), var(--yes2));
+      color:white;
+      box-shadow: 0 10px 25px rgba(177,10,79,.28);
+      font-size: 18px;
+      transform-origin:center;
+    }
+    #btnNo{
+      background: rgba(107,114,128,.12);
+      color: #1f2937;
+      border: 1px solid rgba(107,114,128,.25);
+      font-size: 16px;
+    }
+
+    .bubble{
+      margin: 14px auto 0;
+      width: fit-content;
+      max-width: 95%;
+      background: rgba(0,0,0,.06);
+      border: 1px solid rgba(0,0,0,.08);
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 15px;
+      text-align:center;
+    }
+
+    .footer{
+      margin-top: 12px;
+      text-align:center;
+      font-size: 12px;
+      opacity:.75;
+    }
+
+    /* Confetti simple */
+    .confetti{
+      position: fixed;
+      inset:0;
+      pointer-events:none;
+      display:none;
+    }
+    .confetti.show{ display:block; }
+    .dot{
+      position:absolute;
+      width:10px;height:10px;border-radius:50%;
+      opacity:.9;
+      animation: fall 1.7s linear forwards;
+    }
+    @keyframes fall{
+      to{ transform: translateY(110vh) rotate(280deg); opacity:0; }
+    }
+
+    /* --------- Pantalla invitación (estilo “tarjeta con corazones”) --------- */
+    .invite-card{
+      position:relative;
+      background: #fff;
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      padding: 22px;
+      overflow:hidden;
+    }
+
+    /* marco con corazones (decoración alrededor) */
+    .invite-card::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      padding:16px;
+      border-radius: 26px;
+      background:
+        radial-gradient(circle at 12% 15%, #ff4d8d 0 12px, transparent 13px),
+        radial-gradient(circle at 88% 18%, #ff4d8d 0 10px, transparent 11px),
+        radial-gradient(circle at 10% 85%, #ff4d8d 0 10px, transparent 11px),
+        radial-gradient(circle at 90% 86%, #ff4d8d 0 12px, transparent 13px),
+        radial-gradient(circle at 20% 50%, #ff7fb1 0 7px, transparent 8px),
+        radial-gradient(circle at 80% 55%, #ff7fb1 0 7px, transparent 8px);
+      opacity:.35;
+      pointer-events:none;
+      filter: blur(.2px);
+    }
+
+    .invite-inner{
+      position:relative;
+      border-radius: 18px;
+      padding: 16px;
+      background: linear-gradient(180deg, #fff, #fff7fb);
+      border: 1px solid rgba(0,0,0,.06);
+    }
+
+    .invite-title{
+      text-align:center;
+      color: var(--title);
+      font-size: clamp(22px, 4.8vw, 34px);
+      font-weight: 900;
+      margin: 6px 0 14px;
+    }
+
+    .invite-photo{
+      width:100%;
+      aspect-ratio: 4/3;
+      border-radius: 16px;
+      overflow:hidden;
+      background:#f3f4f6;
+      border: 1px solid rgba(0,0,0,.07);
+      box-shadow: 0 10px 30px rgba(0,0,0,.10);
+    }
+    .invite-photo img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+    }
+
+    .invite-text{
+      margin-top: 14px;
+      text-align:center;
+      font-size: 16px;
+      line-height:1.4;
+      color:#2b1c2a;
+    }
+
+    .invite-cta{
+      margin-top: 10px;
+      text-align:center;
+      font-weight: 800;
+      color:#b10a4f;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="hearts"></div>
+  <div class="confetti" id="confetti"></div>
+
+  <div class="wrap">
+
+    <!-- ========== SCREEN 1: juego ========== -->
+    <section class="screen active" id="screenGame">
+      <div class="card" id="card">
+        <div class="img"><img id="mainImg" alt="San Valentín" /></div>
+        <h1 id="title">Querida Vanessita</h1>
+        <p class="sub" id="sub">Will you be my valentine? 💗</p>
+
+        <div class="row" id="buttons">
+          <button id="btnYes">Sí ❤️</button>
+          <button id="btnNo">No 😾</button>
+        </div>
+
+        <div class="bubble" id="bubble">...</div>
+        <div class="footer">Para mi 11, con mucho amor 🫶</div>
+      </div>
+    </section>
+
+    <!-- ========== SCREEN 2: invitación final (después de 3s) ========== -->
+    <section class="screen" id="screenInvite">
+      <div class="invite-card">
+        <div class="invite-inner">
+          <div class="invite-title">Valentine’s Day 💘</div>
+
+          <!-- FOTO (cámbiala abajo en JS) -->
+          <div class="invite-photo">
+            <img id="invitePhoto" alt="Foto" />
+          </div>
+
+          <!-- TEXTO (cámbialo abajo en JS) -->
+          <div class="invite-text" id="inviteText"></div>
+          <div class="invite-cta" id="inviteCta"></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    // =========================
+    // 1) CONFIGURACIÓN INVITACIÓN
+    // =========================
+    const INVITE_PHOTO_URL = "https://lh3.googleusercontent.com/pw/AP1GczPVNi-YZCSkpYwQWXmsf7RDykz_o27YIi8h2-FDH8Q3l8cISQZNaGxzeueH24qpK0Dg8pq7IbMoL8FzsuDZl3qWHMVMh8xz7c0f6IZ-Gq_RUd9oNFn-kbxi_Up7nowzG9FuimMyZyusSbgjXA70lzhfcIXBcr_xQU0D5exHlzFtXIbFnkWfBpCE8sXlIhq0glpEMdFHEcdJ5fDAQA-IwwOYUqyC1_HvR0FAizPBPm6vLpqIBCuSrWIPuc_wFtUSWsId28iEpvFiVwBuuExvoZSI92Jimh6teETjX5yR7FDTh8645tAveyGvdV0ZO_4E6BLEpvFgasVLRoKB2DVDJm_zj2I5O8dcTjXMvKj1CFs2Ta-owqz1uT17tHHehnaJd67TpCOQSNJ62qVjx5Ic497lphvJ-oMvTH_1x63ux-ae88kEeXSOgRONOj6V1xxZrtL5uH_nD-wOKdo6aF_3isdMg3Eet9C1ZqDMIrZ7rts6eWUGYTK87_EDIyz74k1GvrtyV8W-LYLBlgwkO-TvzIfGF68DMXyMjW45VqSCRY-b9yrO1H237xcvXGD16t75Vi0KPkL-QbmjWVHdOUNnzwPoRuhPhjZedhEbjSLIulceR3c-oxL-13tCV0d6pWJlsF4UDdIpYS9bsJKcRZdoAxpM2XOxJHuVnYAkNnoCsB95mUfVw5LiM55BxWidgyMFY6Bwr838GsE_p66v-BugEFAJ2SJSeKIwWTDL8t7-II0KIDS3JwfF4KKmKbD18TB7x44VdfAIw-7y15L_-uT7AHjtZF962B_9urMLvhIAYhL6DM7rtvPpE-SscpPq7s4222M5OjqQNmCqPMqj8BVsLdVmNKLAlXBDcOMa55T6YgJZ1gnFgTNiSnHvBwMsqmat3g0T14aHCKGUii0kZx129qc=w934-h1402-s-no?authuser=0";
+    const INVITE_TEXT = "Febrero 14 a las 5:00 PM 💗<br> Paso por ti!";
+    const INVITE_CTA  = "Dress cute💗";
+
+    // =========================
+    // 2) GIFs / imágenes del juego
+    // =========================
+    const images = [
+      "https://media1.tenor.com/m/W9YoZ1h0sVgAAAAC/zh.gif", // 0 inicio
+      "https://media1.tenor.com/m/wQeo-dOgL9QAAAAC/nailong-crying-nailong.gif", // 1 no#1
+      "https://media1.tenor.com/m/ZKRfKT65-cUAAAAC/dino-boy-dino-kuning.gif", // 2 no#2
+      "https://media1.tenor.com/m/8AuWgDmgPBIAAAAC/baongoc-dtbncuti.gif", // 3 no#3
+      "https://media1.tenor.com/m/JHG8_5ZObrAAAAAC/nailong-yellow-dragon.gif", // 4 no#4
+      "https://media1.tenor.com/m/wtdwgv6-anoAAAAC/nailong-nailoong.gif", // 5 no#5
+      "https://media1.tenor.com/m/dTKquAPxUhYAAAAC/nailong.gif"  // 6 final (SI)
+    ];
+
+    // Textos de la secuencia (5 veces)
+    const noSequence = [
+      "Tienes prohibido presionar NO 🤨",
+      "Enserio lo hiciste? jaja 😹",
+      "¿Segura, segurita? 😌",
+      "Última vez que te pregunto… 👀",
+      "Ok… ya pues 😭"
+    ];
+
+    // =========================
+    // 3) Elementos
+    // =========================
+    const mainImg = document.getElementById("mainImg");
+    const bubble  = document.getElementById("bubble");
+    const btnYes  = document.getElementById("btnYes");
+    const btnNo   = document.getElementById("btnNo");
+    const confetti= document.getElementById("confetti");
+
+    const screenGame   = document.getElementById("screenGame");
+    const screenInvite = document.getElementById("screenInvite");
+
+    // =========================
+    // ✅ CORRECCIÓN: arrancar con la PRIMER frase
+    // - Si mostramos noSequence[0] al inicio,
+    //   entonces el primer click en NO debe mostrar noSequence[1]
+    //   por eso iniciamos noCount = 1
+    // =========================
+    let noCount = 1;
+
+    // Estado inicial
+    mainImg.src = images[0];
+    bubble.textContent = noSequence[0];
+
+    function setYesSize(mult){
+      btnYes.style.transform = `scale(${mult})`;
+      btnYes.style.fontSize = `${18 + Math.round((mult-1)*10)}px`;
+      btnYes.style.padding  = `${12 + Math.round((mult-1)*6)}px ${18 + Math.round((mult-1)*10)}px`;
+      btnYes.style.boxShadow = `0 14px 30px rgba(177,10,79,${0.25 + (mult-1)*0.12})`;
+    }
+
+    function spawnConfetti(){
+      confetti.innerHTML = "";
+      confetti.classList.add("show");
+      const dots = 70;
+      for(let i=0;i<dots;i++){
+        const d = document.createElement("div");
+        d.className = "dot";
+        d.style.left = Math.random()*100 + "vw";
+        d.style.top  = (-10 - Math.random()*40) + "vh";
+        d.style.background = `hsl(${Math.random()*360}, 90%, 60%)`;
+        d.style.animationDuration = (1.2 + Math.random()*1.2) + "s";
+        confetti.appendChild(d);
+      }
+      setTimeout(()=>confetti.classList.remove("show"), 1900);
+    }
+
+    function goToInvite(){
+      // setear foto y texto
+      document.getElementById("invitePhoto").src = INVITE_PHOTO_URL;
+      document.getElementById("inviteText").innerHTML = INVITE_TEXT;
+      document.getElementById("inviteCta").textContent = INVITE_CTA;
+
+      // cambiar pantalla
+      screenGame.classList.remove("active");
+      screenInvite.classList.add("active");
+    }
+
+    function showFinalAndThenInvite(){
+      spawnConfetti();
+      mainImg.src = images[6];
+      document.getElementById("title").textContent = "¿Quieres ser mi San Valentín?";
+      document.getElementById("sub").textContent = "";
+      bubble.textContent = "";
+
+      // deja solo el botón SI
+      btnNo.style.display = "none";
+      setYesSize(1.85);
+      btnYes.textContent = "Sí ❤️";
+
+      // ✅ después de 3 segundos -> invitación
+      setTimeout(goToInvite, 3000);
+    }
+
+    btnNo.addEventListener("click", () => {
+      // Secuencia de 5 NO
+      if(noCount < 5){
+        bubble.textContent = noSequence[noCount];
+
+        // Imagen según intento (1..5)
+        // Usamos (noCount) para que coincida con el "paso" actual
+        mainImg.src = images[Math.min(noCount, 5)];
+
+        // Crece el botón Sí progresivamente
+        const scale = 1 + (noCount) * 0.22; // 1.22, 1.44, 1.66, 1.88
+        setYesSize(scale);
+
+        noCount++;
+      } else {
+        // último mensaje (5to)
+        bubble.textContent = noSequence[4];
+        mainImg.src = images[5];
+        setYesSize(2.10);
+      }
+    });
+
+    btnYes.addEventListener("click", () => {
+      showFinalAndThenInvite();
+    });
+  </script>
+</body>
+</html>
